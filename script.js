@@ -219,8 +219,8 @@ const productData = {
         {
             id: "suresh_tamaku_katon",
             name: "સુરેશ તમાકુ કાટૂન",
-            price: "₹8255",
-            numericPrice: 8255
+            price: "₹8200",
+            numericPrice: 8200
         }
 
     ],
