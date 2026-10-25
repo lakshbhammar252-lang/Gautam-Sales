@@ -552,8 +552,8 @@ const productData = {
         {
             id: "biskit_happy_happy_box",
             name: "હેપી-હેપી બોક્સ",
-            price: "₹110",
-            numericPrice: 110
+            price: "₹650",
+            numericPrice: 650
         }
 
     ],
