@@ -72,6 +72,17 @@
         }
     </style>
 
+<style>
+.app-header .settings-top-btn { position:absolute !important; left:10px !important; right:auto !important; top:50%; transform:translateY(-50%); width:50px; height:50px; border:0; border-radius:15px; background:linear-gradient(135deg,#240638,#541580); color:white; font-size:24px; cursor:pointer; z-index:20; pointer-events:auto; }
+@media(max-width:700px){.app-header{justify-content:center !important; padding-left:60px !important; padding-right:60px !important; box-sizing:border-box;} .app-header .header-logo{width:clamp(28px,8vw,48px) !important;height:clamp(28px,8vw,48px) !important;margin-right:5px !important;} .app-header h1{font-size:clamp(13px,3.8vw,23px) !important;white-space:nowrap;letter-spacing:0 !important;} .app-header .settings-top-btn{width:40px !important;height:40px !important;left:8px !important;right:auto !important;}}
+.gs-settings-overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:99998;display:flex;justify-content:flex-start;}
+.gs-settings-panel{width:85%;max-width:320px;height:100%;box-sizing:border-box;overflow-y:auto;background:white;padding:20px;box-shadow:5px 0 25px rgba(0,0,0,.25);}
+.gs-settings-heading{display:flex;align-items:center;justify-content:space-between;color:#35104f;margin-bottom:25px;}
+.gs-settings-close{background:#35104f;color:white;border:0;border-radius:10px;width:35px;height:35px;font-size:24px;cursor:pointer;}
+.gs-settings-profile{background:linear-gradient(135deg,#28103d,#541580);color:white;padding:20px;border-radius:16px;margin-bottom:20px;line-height:1.8;overflow-wrap:anywhere;}
+.gs-settings-item{display:block;width:100%;padding:16px;margin-bottom:12px;border:0;border-radius:12px;background:#f3edf8;color:#35104f;font-size:17px;font-weight:bold;text-align:left;cursor:pointer;}
+.gs-settings-logout{background:#fff0f0;color:#d32f2f;}
+</style>
 </head>
 
 
@@ -167,7 +178,7 @@
         <header class="app-header">
 
             <div class="header-logo">
-                GS
+                <img src="./gs-logo.png" alt="Gautam Sales">
             </div>
 
 
@@ -177,32 +188,7 @@
 
 
 
-            <button type="button" onclick="showOrderHistory()" title="Order History" style="
-                position:absolute;
-                right:78px;
-                top:50%;
-                transform:translateY(-50%);
-                width:50px;
-                height:50px;
-                border:none;
-                border-radius:15px;
-                background:linear-gradient(
-                    135deg,
-                    #240638,
-                    #541580
-                );
-                color:white;
-                font-size:21px;
-                cursor:pointer;
-                box-shadow:0 8px 20px rgba(0,0,0,.3);
-                transition:.3s;
-                display:flex;
-                align-items:center;
-                justify-content:center;
-                z-index:20;
-            ">
-                🧾
-            </button>
+            <button class="settings-top-btn" type="button" onclick="openSettings()" title="Settings" aria-label="Settings">⚙️</button>
 
 
             <button class="cart-top-btn" type="button" onclick="openCart()">
@@ -386,13 +372,6 @@
 
             </div>
 
-
-
-
-
-            <div class="category-card logout-card" onclick="logout()">
-                🚪 Logout
-            </div>
 
         </section>
 
