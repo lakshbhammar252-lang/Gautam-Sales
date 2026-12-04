@@ -161,7 +161,7 @@ const productData = {
             name: "સિગનેચર",
             price: "₹250 ",
             numericPrice: 250
-        }, 
+        },
 
         {
             id: "tansen",
@@ -219,8 +219,8 @@ const productData = {
         {
             id: "suresh_tamaku_katon",
             name: "સુરેશ તમાકુ કાટૂન",
-            price: "₹8200",
-            numericPrice: 8200
+            price: "₹8255",
+            numericPrice: 8255
         }
 
     ],
@@ -283,8 +283,8 @@ const productData = {
         {
             id: "ring_1KG",
             name: "રિંગ 1 KG",
-            price: "₹290",
-            numericPrice: 290
+            price: "₹250",
+            numericPrice: 250
         }
 
     ],
@@ -552,8 +552,8 @@ const productData = {
         {
             id: "biskit_happy_happy_box",
             name: "હેપી-હેપી બોક્સ",
-            price: "₹650",
-            numericPrice: 650
+            price: "₹110",
+            numericPrice: 110
         }
 
     ],
@@ -745,7 +745,7 @@ const productData = {
             numericPrice: 500
         },
 
-        
+
         {
             id: "સોપારી_ફાડા_70_kg_bori",
             name: "ફાડા સોપારી ~ 70 kg બોરી ",
@@ -760,7 +760,7 @@ const productData = {
             numericPrice: 560
         },
 
-         {
+        {
             id: "સોપારી__ગોટા_80_kg_bori",
             name: "ગોટા સોપારી ~ 80 kg બોરી",
             price: "₹42400",
@@ -2718,50 +2718,48 @@ function closeOrderHistory() {
 
 
 
-function clearOrderHistory() {
 
-    const answer =
-        confirm(
-            "શું તમે આખી Order History delete કરવા માંગો છો?"
-        );
+async function clearOrderHistory() {
 
+    const answer = await gsWarning(
+        "History ડિલીટ કરવી છે?",
+        "તમારા બધા જૂના બિલ કાયમ માટે ડિલીટ થઈ જશે.",
+        "હા, ડિલીટ કરો",
+        "delete"
+    );
 
     if (!answer) {
-
         return;
-
     }
 
-
-    orderHistory =
-        [];
-
+    orderHistory = [];
 
     localStorage.removeItem(
         "gautamSalesOrderHistory"
     );
 
-
     showOrderHistory();
-
 }
 
 
 
 
-function logout() {
 
-    const answer =
-        confirm(
-            "શું તમે Logout કરવા માંગો છો?"
-        );
+async function logout() {
 
+    const answer = await gsWarning(
+        "Logout કરવું છે?",
+        "શું તમે ખરેખર Logout કરવા માંગો છો?",
+        "હા, Logout કરો",
+        "logout"
+    );
 
     if (!answer) {
-
         return;
-
     }
+
+    closeSettings();
+
 
 
 
@@ -2959,3 +2957,632 @@ document.addEventListener(
 
     }
 );
+
+
+/* ===== GAUTAM SALES SETTINGS ===== */
+
+function openSettings() {
+
+    const oldOverlay = document.getElementById("gsSettingsOverlay");
+
+    if (oldOverlay) {
+        oldOverlay.remove();
+    }
+
+    const overlay = document.createElement("div");
+
+    overlay.id = "gsSettingsOverlay";
+    overlay.className = "gs-settings-overlay";
+
+    overlay.innerHTML = `
+
+        <div class="gs-settings-panel">
+
+            <div class="gs-settings-heading">
+
+                <h2>⚙️ Settings</h2>
+
+                <button type="button"
+                    class="gs-settings-close"
+                    onclick="closeSettings()">
+                    ×
+                </button>
+
+            </div>
+
+            <div class="gs-settings-profile">
+
+                <div class="gs-profile-heading">
+    <h3>🙎‍♂️ મારી પ્રોફાઇલ</h3>
+
+    <button type="button"
+        class="gs-profile-edit"
+        onclick="openEditProfile()"
+        aria-label="Edit Profile">
+        ✏️
+    </button>
+</div>
+
+                <p id="gsSettingsName"></p>
+
+                <p id="gsSettingsMobile"></p>
+
+            </div>
+
+            <button type="button"
+                class="gs-settings-item"
+                onclick="openSettingsHistory();">
+
+                🧾 History / જૂના બિલ
+
+            </button>
+
+            <button type="button"
+                class="gs-settings-item"
+                onclick="openSettingsAbout();">
+
+                ℹ️ Gautam Sales વિશે
+
+            </button>
+
+  <button type="button"
+    class="gs-settings-item"
+    onclick="shareGSApp();">
+
+    📤 Share App / એપ શેર કરો
+
+</button>         
+<button type="button"
+    class="gs-settings-item gs-settings-logout"
+    onclick="logout();">
+
+    🚪 Logout
+
+</button>
+
+
+        </div>
+
+    `;
+
+    document.body.appendChild(overlay);
+
+    document.getElementById("gsSettingsName").textContent =
+        "નામ: " + (customerName || "ગ્રાહક");
+
+    document.getElementById("gsSettingsMobile").textContent =
+        "મોબાઇલ: " + (customerMobile || "-");
+
+    overlay.addEventListener("click", function (event) {
+
+        if (event.target === overlay) {
+
+            closeSettings();
+
+        }
+
+    });
+
+}
+
+
+function closeSettings() {
+
+    const overlay =
+        document.getElementById("gsSettingsOverlay");
+
+    if (!overlay) return;
+
+    if (overlay.classList.contains("gs-closing")) {
+        return;
+    }
+
+    overlay.classList.add("gs-closing");
+
+    setTimeout(function () {
+        overlay.remove();
+    }, 250);
+
+}
+
+
+
+/* ===== GAUTAM SALES WARNING POPUP ===== */
+
+function gsWarning(title, message, buttonText, type) {
+
+    return new Promise(function (resolve) {
+
+        const overlay = document.createElement("div");
+
+        overlay.className = "gs-warning-overlay";
+
+        overlay.style.cssText = `
+            position: fixed;
+            inset: 0;
+            z-index: 2147483647;
+            background: rgba(0,0,0,0.65);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            box-sizing: border-box;
+        `;
+
+        overlay.innerHTML = `
+
+            <div style="
+                width:100%;
+                max-width:380px;
+                background:#ffffff;
+                border-radius:24px;
+                padding:28px 20px;
+                box-sizing:border-box;
+                text-align:center;
+                box-shadow:0 10px 35px rgba(0,0,0,.3);
+            ">
+
+                <div style="
+                    width:75px;
+                    height:75px;
+                    margin:0 auto 18px;
+                    border-radius:50%;
+                    background:${type === "delete"
+                ? "#ffe5e5" : "#fff1dc"};
+                    display:flex;
+                    align-items:center;
+                    justify-content:center;
+                    font-size:36px;
+                ">
+                    ${type === "delete" ? "🗑️" : "⚠️"}
+                </div>
+
+                <h2 style="
+                    color:#35104f;
+                    font-size:23px;
+                    margin:0 0 12px;
+                ">
+                    ${title}
+                </h2>
+
+                <p style="
+                    color:#666666;
+                    font-size:16px;
+                    line-height:1.7;
+                    margin-bottom:24px;
+                ">
+                    ${message}
+                </p>
+
+                <div style="
+                    display:flex;
+                    gap:10px;
+                ">
+
+                    <button type="button"
+                        class="gs-warning-cancel"
+                        style="
+                            flex:1;
+                            padding:14px 8px;
+                            border:none;
+                            border-radius:12px;
+                            background:#eeeeee;
+                            color:#333333;
+                            font-size:15px;
+                            font-weight:bold;
+                            cursor:pointer;
+                        ">
+                        રદ કરો
+                    </button>
+
+                    <button type="button"
+                        class="gs-warning-confirm"
+                        style="
+                            flex:1;
+                            padding:14px 8px;
+                            border:none;
+                            border-radius:12px;
+                            background:${type === "delete"
+                ? "#dc2626" : "#541580"};
+                            color:#ffffff;
+                            font-size:15px;
+                            font-weight:bold;
+                            cursor:pointer;
+                        ">
+                        ${buttonText}
+                    </button>
+
+                </div>
+
+            </div>
+        `;
+
+        document.body.appendChild(overlay);
+
+        function finish(answer) {
+
+            overlay.remove();
+
+            resolve(answer);
+        }
+
+        overlay.querySelector(".gs-warning-cancel")
+            .onclick = function () {
+
+                finish(false);
+
+            };
+
+        overlay.querySelector(".gs-warning-confirm")
+            .onclick = function () {
+
+                finish(true);
+
+            };
+
+        overlay.addEventListener("click", function (event) {
+
+            if (event.target === overlay) {
+
+                finish(false);
+
+            }
+
+        });
+
+    });
+
+}
+
+
+/* ===== SETTINGS INNER PAGES ===== */
+
+let gsSettingsHomeHTML = "";
+
+function openSettingsInner(title, content) {
+
+    const panel = document.querySelector(
+        ".gs-settings-panel"
+    );
+
+    if (!panel) return;
+
+    gsSettingsHomeHTML = panel.innerHTML;
+
+    panel.innerHTML = `
+        <div class="gs-settings-inner-page">
+
+            <div class="gs-settings-heading">
+
+                <button type="button"
+                    class="gs-settings-back"
+                    onclick="backToSettings()">
+                    ←
+                </button>
+
+                <h2>${title}</h2>
+
+                <button type="button"
+                    class="gs-settings-close"
+                    onclick="closeSettings()">
+                    ×
+                </button>
+
+            </div>
+
+            <div style="margin-top:20px;">
+                ${content}
+            </div>
+
+        </div>
+    `;
+}
+
+
+
+function backToSettings() {
+
+    const panel = document.querySelector(
+        ".gs-settings-panel"
+    );
+
+    if (!panel) return;
+
+    panel.innerHTML = gsSettingsHomeHTML;
+
+    panel.classList.remove("gs-settings-back-animation");
+
+    void panel.offsetWidth;
+
+    panel.classList.add("gs-settings-back-animation");
+
+    setTimeout(function () {
+        panel.classList.remove("gs-settings-back-animation");
+    }, 250);
+
+}
+
+
+
+function openSettingsHistory() {
+
+    showOrderHistory();
+
+    const historyOverlay =
+        document.getElementById(
+            "orderHistoryOverlay"
+        );
+
+    if (!historyOverlay) return;
+
+    const historyBox =
+        historyOverlay.firstElementChild;
+
+    if (!historyBox) {
+        historyOverlay.remove();
+        return;
+    }
+
+    const heading = historyBox.firstElementChild;
+
+    if (heading) {
+        heading.remove();
+    }
+
+    const clearButton =
+        historyBox.querySelector(
+            'button[onclick*="clearOrderHistory"]'
+        );
+
+    if (clearButton) {
+        clearButton.setAttribute(
+            "onclick",
+            "clearSettingsHistory()"
+        );
+    }
+
+    const content = historyBox.innerHTML;
+
+    historyOverlay.remove();
+
+    openSettingsInner(
+        "Order History",
+        content
+    );
+}
+
+async function clearSettingsHistory() {
+
+    const answer = await gsWarning(
+        "History ડિલીટ કરવી છે?",
+        "તમારા બધા જૂના બિલ કાયમ માટે ડિલીટ થઈ જશે.",
+        "હા, ડિલીટ કરો",
+        "delete"
+    );
+
+    if (!answer) return;
+
+    orderHistory = [];
+
+    localStorage.removeItem(
+        "gautamSalesOrderHistory"
+    );
+
+    backToSettings();
+
+    openSettingsHistory();
+
+}
+
+
+function openSettingsAbout() {
+
+    openSettingsInner(
+        "Gautam Sales",
+        `
+        <div class="gs-business-about">
+
+            <div class="gs-business-banner" style="background:linear-gradient(135deg,#170526,#35104f,#591580);border:2px solid #d4af37;border-radius:22px;padding:20px 10px;text-align:center;">
+                <div class="gs-gold-crown" style="color:#f5c542;font-size:40px;line-height:1;margin-bottom:8px;">♛</div>
+                <h2 style="font-family:Georgia,serif;font-size:40px;font-style:italic;font-weight:900;color:#f5c542;margin:0;">Gautam</h2>
+                <span style="color:#ffffff;font-size:22px;font-weight:800;letter-spacing:7px;">SALES</span>
+                <div class="gs-gold-line" style="height:1px;width:85%;margin:15px auto;background:linear-gradient(90deg,transparent,#f5c542,transparent);"></div>
+                <div class="gs-gstin-box" style="border:1px solid #f5c542;border-radius:25px;padding:10px 5px;color:#f5c542;background:#210b35;font-size:13px;font-weight:700;overflow-wrap:anywhere;">GSTIN : 24CBCPB1846C1ZE</div>
+            </div>
+
+            <div class="gs-business-details">
+
+                <div class="gs-business-row">
+                    <small>👤 Owner</small>
+                    <strong>Mr. Lakhabhai Bhammar</strong>
+                </div>
+
+                <div class="gs-business-row">
+                    <small>📞 Mobile Number</small>
+                    <strong>9429231204</strong>
+                </div>
+
+                <div class="gs-business-row">
+                    <small>📍 Address</small>
+                   <p>
+    Gautam Sales, Near Shukan Oil Mill,
+    Opposite Naman Mall, Talaja, Bhavnagar.
+</p>
+                </div>
+
+            </div>
+
+            <div class="gs-business-managed">
+                <small>APP CREATED BY</small>
+                <h3>Laksh Bhammar</h3>
+            </div>
+
+        </div>
+        `
+    );
+
+}
+
+
+function closeGSShare() {
+
+    document.getElementById("gsSharePopup")?.remove();
+
+}
+
+
+function sendGSApp() {
+
+    const name =
+        document.getElementById("gsShareName").value.trim();
+
+    const mobile =
+        document.getElementById("gsShareMobile").value.trim();
+
+    if (!name) {
+
+        alert("વ્યક્તિનું નામ નાખો");
+        return;
+
+    }
+
+    if (!/^[6-9][0-9]{9}$/.test(mobile)) {
+
+        alert("સાચો 10 અંકનો મોબાઇલ નંબર નાખો");
+        return;
+
+    }
+
+    const appLink = "https://lakshbhammar252-lang.github.io/Gautam-Sales-demo/";
+
+    if (appLink === "") {
+        alert("પહેલા વેબસાઇટની લિંક ઉમેરો");
+        return;
+    }
+
+    const message =
+        "નમસ્તે " + name + " 🙏\n\n" +
+        "✨ GAUTAM SALES ✨\n\n" +
+        "અમારી એપમાં પ્રોડક્ટના ભાવ જુઓ અને ઓર્ડર બનાવો.\n\n" +
+        "📲 એપ ઇન્સ્ટોલ કરવા નીચેની લિંક ખોલો:\n\n" +
+        appLink;
+
+    window.open(
+        "https://wa.me/91" + mobile +
+        "?text=" + encodeURIComponent(message),
+        "_blank"
+    );
+
+    closeGSShare();
+
+}
+/* ===== GAUTAM SALES SHARE APK ===== */
+
+async function shareGSApp() {
+
+    const apkURL = "https://lakshbhammar252-lang.github.io/Gautam-Sales-demo/GautamSales.apk";
+
+    const message =
+        "Gautam Sales App\n\n" +
+        "અમારી એપ ડાઉનલોડ કરવા નીચેની લિંક પર ક્લિક કરો.\n\n" +
+        apkURL;
+
+    try {
+
+        if (navigator.share) {
+
+            await navigator.share({
+                title: "Gautam Sales",
+                text: message
+            });
+
+        } else {
+
+            window.open(
+                "https://wa.me/?text=" +
+                encodeURIComponent(message),
+                "_blank"
+            );
+
+        }
+
+    } catch (error) {
+
+        if (error.name !== "AbortError") {
+            window.open(
+                "https://wa.me/?text=" +
+                encodeURIComponent(message),
+                "_blank"
+            );
+        }
+
+    }
+}
+/* ===== EDIT PROFILE ===== */
+
+function openEditProfile() {
+
+    openSettingsInner(
+        "Edit Profile",
+        `
+        <div class="gs-edit-profile">
+
+            <div class="gs-edit-avatar">👤</div>
+
+            <label>તમારું નામ</label>
+
+            <input type="text"
+                id="gsEditName"
+                placeholder="તમારું નામ લખો">
+
+            <label>મોબાઇલ નંબર</label>
+
+            <input type="tel"
+                id="gsEditMobile"
+                maxlength="10"
+                placeholder="મોબાઇલ નંબર લખો">
+
+            <button type="button"
+                onclick="saveEditedProfile()">
+                ✓ Save Profile
+            </button>
+
+        </div>
+        `
+    );
+
+    document.getElementById("gsEditName").value =
+        customerName;
+
+    document.getElementById("gsEditMobile").value =
+        customerMobile;
+}
+
+
+function saveEditedProfile() {
+
+    const name = document.getElementById(
+        "gsEditName"
+    ).value.trim();
+
+    const mobile = document.getElementById(
+        "gsEditMobile"
+    ).value.trim();
+
+    if (!name) {
+        alert("તમારું નામ લખો.");
+        return;
+    }
+
+    if (!/^[0-9]{10}$/.test(mobile)) {
+        alert("સાચો 10 અંકનો મોબાઇલ નંબર લખો.");
+        return;
+    }
+
+    customerName = name;
+    customerMobile = mobile;
+
+    saveLogin();
+
+    openSettings();
+}
