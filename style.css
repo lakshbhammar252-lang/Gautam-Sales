@@ -5793,3 +5793,10 @@ header *,
     font-weight: 700;
     cursor: pointer;
 }
+/* ===== HEADER TITLE SIZE ===== */
+
+.app-header h1 {
+    font-size: 35px !important;
+    font-weight: 900;
+    white-space: nowrap;
+}
