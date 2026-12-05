@@ -2962,6 +2962,9 @@ document.addEventListener(
 /* ===== GAUTAM SALES SETTINGS ===== */
 
 function openSettings() {
+    if (history.state?.page !== "settings") {
+    history.pushState({ page: "settings" }, "", "#settings");
+}
 
     const oldOverlay = document.getElementById("gsSettingsOverlay");
 
